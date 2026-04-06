@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>作品集 | Portfolio</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-primary: #FAF7F2;
+      --bg-secondary: #F5F0E8;
+      --text-primary: #2D2A26;
+      --text-secondary: #6B6560;
+      --accent: #C4A35A;
+      --accent-light: #D4B86A;
+      --card-bg: #FFFFFF;
+      --shadow: 0 4px 20px rgba(45, 42, 38, 0.08);
+    }
+
+    body {
+      font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    .header {
+      padding: 60px 40px 40px;
+      text-align: center;
+      background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+    }
+
+    .header h1 {
+      font-size: 42px;
+      font-weight: 300;
+      letter-spacing: 8px;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .header p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      letter-spacing: 2px;
+    }
+
+    .filter-container {
+      padding: 20px 40px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      background: var(--bg-primary);
+      z-index: 100;
+      border-bottom: 1px solid rgba(196, 163, 90, 0.2);
+    }
+
+    .filter-btn {
+      display: inline-block;
+      padding: 10px 24px;
+      margin: 6px;
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 13px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--accent);
+      color: white;
+    }
+
+    .gallery {
+      padding: 40px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    .masonry {
+      column-count: 4;
+      column-gap: 24px;
+    }
+
+    @media (max-width: 1200px) {
+      .masonry { column-count: 3; }
+    }
+
+    @media (max-width: 800px) {
+      .masonry { column-count: 2; }
+      .gallery { padding: 20px; }
+    }
+
+    @media (max-width: 500px) {
+      .masonry { column-count: 1; }
+    }
+
+    .card {
+      break-inside: avoid;
+      margin-bottom: 24px;
+      background: var(--card-bg);
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(45, 42, 38, 0.12);
+    }
+
+    .card-media {
+      position: relative;
+      width: 100%;
+      cursor: pointer;
+      background: var(--bg-secondary);
+    }
+
+    .card-media img,
+    .card-media video {
+      width: 100%;
+      display: block;
+    }
+
+    .card-media video {
+      object-fit: cover;
+    }
+
+    .play-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 60px;
+      height: 60px;
+      background: rgba(196, 163, 90, 0.9);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .play-icon::after {
+      content: '';
+      width: 0;
+      height: 0;
+      border-left: 20px solid white;
+      border-top: 12px solid transparent;
+      border-bottom: 12px solid transparent;
+      margin-left: 4px;
+    }
+
+    .card-info {
+      padding: 20px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .card-category {
+      display: inline-block;
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      max-width: 90%;
+      max-height: 90%;
+      position: relative;
+    }
+
+    .modal-content img,
+    .modal-content video {
+      max-width: 100%;
+      max-height: 90vh;
+      object-fit: contain;
+    }
+
+    .modal-close {
+      position: fixed;
+      top: 20px;
+      right: 30px;
+      font-size: 40px;
+      color: white;
+      cursor: pointer;
+      z-index: 1001;
+      transition: color 0.3s;
+    }
+
+    .modal-close:hover {
+      color: var(--accent);
+    }
+
+    .modal-title {
+      position: fixed;
+      bottom: 40px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      color: white;
+      font-size: 18px;
+      font-weight: 300;
+      letter-spacing: 2px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 60px;
+      color: var(--text-secondary);
+    }
+
+    .footer {
+      padding: 40px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>作品集</h1>
+    <p>CREATIVE PORTFOLIO</p>
+  </header>
+
+  <div class="filter-container">
+    <button class="filter-btn active" data-filter="all">全部</button>
+    <button class="filter-btn" data-filter="宣传图片">宣传图片</button>
+    <button class="filter-btn" data-filter="人物视频">人物视频</button>
+    <button class="filter-btn" data-filter="营销视频">营销视频</button>
+    <button class="filter-btn" data-filter="风景视频">风景视频</button>
+    <button class="filter-btn" data-filter="风景图">风景图</button>
+  </div>
+
+  <main class="gallery">
+    <div class="masonry" id="masonry"></div>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2026 Portfolio. All rights reserved.</p>
+  </footer>
+
+  <div class="modal" id="modal">
+    <span class="modal-close" onclick="closeModal()">&times;</span>
+    <div class="modal-content" id="modal-content"></div>
+    <div class="modal-title" id="modal-title"></div>
+  </div>
+
+  <script>
+    // 作品数据 - 使用本地资源
+    const works = [
+      { id: "img1", title: "绣球花", category: "宣传图片", type: "image", url: "media/images/VZlYbhjH1oeNQqxynrocyI5wn4b.png" },
+      { id: "img2", title: "青甜二号番茄宣传", category: "宣传图片", type: "image", url: "media/images/VbfRbc9UMoIYplxp5HvcdfAgnNd.png" },
+      { id: "img3", title: "星空", category: "风景图", type: "image", url: "media/images/FI3ubXqASoCH4Lx88sQcTqQMnyd.png" },
+      { id: "img4", title: "IP设计", category: "宣传图片", type: "image", url: "media/images/Ad7AbXKjToTsfDx5xEpcHtKjnYd.png" },
+      { id: "img5", title: "花束", category: "宣传图片", type: "image", url: "media/images/YiuIbzOaRozcCexgOficsnlhnUg.png" },
+      { id: "img6", title: "青甜二号番茄海报", category: "宣传图片", type: "image", url: "media/images/WHgfbxgHZo2d4PxiOMWcWIwynqc.png" },
+      { id: "img7", title: "品牌宣传", category: "宣传图片", type: "image", url: "media/images/FfoIb1QLnoQWSkxik3ncrq30nfb.png" },
+      { id: "vid1", title: "可爱小羊", category: "人物视频", type: "video", url: "media/videos/D5fZbpWQYo742hxpZb2cdylDn8G.mp4" },
+      { id: "vid2", title: "唯美书籍", category: "人物视频", type: "video", url: "media/videos/J9QjbQg8QonqbyxH8jacDmo3nzh.mp4" },
+      { id: "vid3", title: "青甜二号番茄宣传", category: "营销视频", type: "video", url: "media/videos/XE1fbhaE0oX05lxpMwQcl7IZnlg.mp4" },
+      { id: "vid4", title: "青甜二号番茄制作", category: "人物视频", type: "video", url: "media/videos/SEdHbmDTVoU5oux3L7BcVe77n4a.mp4" },
+      { id: "vid5", title: "春日", category: "风景视频", type: "video", url: "media/videos/XnXabMYgIoXPSLxwnhAcuk19nrg.mp4" }
+    ];
+
+    function renderGallery(filter) {
+      const masonry = document.getElementById('masonry');
+      const filteredWorks = filter === 'all' ? works : works.filter(w => w.category === filter);
+
+      masonry.innerHTML = filteredWorks.map(work => {
+        if (work.type === 'video') {
+          return `
+            <div class="card">
+              <div class="card-media" onclick="openModal('${work.id}')">
+                <video src="${work.url}" muted preload="metadata"></video>
+                <div class="play-icon"></div>
+              </div>
+              <div class="card-info">
+                <div class="card-category">${work.category}</div>
+                <h3 class="card-title">${work.title}</h3>
+              </div>
+            </div>`;
+        } else {
+          return `
+            <div class="card">
+              <div class="card-media" onclick="openModal('${work.id}')">
+                <img src="${work.url}" alt="${work.title}" loading="lazy">
+              </div>
+              <div class="card-info">
+                <div class="card-category">${work.category}</div>
+                <h3 class="card-title">${work.title}</h3>
+              </div>
+            </div>`;
+        }
+      }).join('');
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderGallery(btn.dataset.filter);
+      });
+    });
+
+    function openModal(id) {
+      const work = works.find(w => w.id === id);
+      if (!work) return;
+
+      const modal = document.getElementById('modal');
+      const content = document.getElementById('modal-content');
+      const title = document.getElementById('modal-title');
+
+      if (work.type === 'video') {
+        content.innerHTML = `<video src="${work.url}" controls autoplay></video>`;
+      } else {
+        content.innerHTML = `<img src="${work.url}" alt="${work.title}">`;
+      }
+
+      title.textContent = work.title + ' · ' + work.category;
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('active');
+      document.body.style.overflow = '';
+      const video = document.querySelector('#modal-content video');
+      if (video) video.pause();
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+    renderGallery('all');
+  </script>
+</body>
+</html>
